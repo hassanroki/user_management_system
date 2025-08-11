@@ -1,0 +1,2789 @@
+Laravel User Role Management by Ostad
+=====================================
+
+01.Laravel 11 Setup with Breeze and Spatie Permission - Step by Step Guide:
+---------------------------------------------------------------------------
+1. A) Create New Project
+Command: laravel new role_management
+Then, Some Question Answer
+No starter kit - none
+Which testing framework do yo prefer - Pest
+Which database will your application use? - mysql #must zampp run then
+Default Database updated - yes
+would you like to run npm install and npm run build? - yes
+Then, Command: cd role_management
+Then, Command: code .
+Then, Terminal Command: php artisan serve
+
+
+1. B) Authentication Laravel Breeze:
+Command: composer require laravel/breeze --dev
+Then, Command: php artisan breeze:install
+Then, Some Question and Answer
+Blade with Alpine - blade
+
+dark mode support - no
+Which testing framework do yo prefer - Pest
+Then, Command: php artisan migrate
+Then, Command: npm install
+Then, Command: npm run dev
+
+
+1. C) Spatie Package Used Link: https://spatie.be/docs/laravel-permission/v6/introduction
+1. C. i) Go to link and click Installation in Laravel
+Then, Command: composer require spatie/laravel-permission
+Then, Configure Command: php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+Then, Command: php artisan optimize:clear
+ # or
+ php artisan config:clear
+Then, Command: php artisan migrate
+
+1. C. ii) Spatie website er Basic Usage theke use HasRoles;
+Edit app>Model>User.php:
+use HasFactory, Notifiable, HasRoles;
+
+
+
+
+
+
+
+02 => Laravel Seeder for Permissions, Roles and Users:
+------------------------------------------------------
+02. A) Create Permission Seeder
+Command: php artisan make:seeder PermissionTableSeeder
+Edit Database>Seeder>PermissionTableSeeder.php:
+ public function run(): void
+    {
+        // Permission
+        $permissions = [
+            'user-menu',
+            'user-list',
+            'user-create',
+            'user-edit',
+            'user-delete',
+            'role-menu',
+            'role-list',
+            'role-create',
+            'role-edit',
+            'role-delete',
+            'product-menu',
+            'product-list',
+            'product-create',
+            'product-edit',
+            'product-delete',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate([
+                'name' => $permission,
+            ]);
+        }
+    }
+
+
+
+
+2. B. i) User Seeder Create
+Command: php artisan make:seeder UserSeeder
+public function run(): void
+    {
+        // Super Admin Seeder
+        $superAdmin = User::create([
+            'name'     => 'Super Admin',
+            'email'    => 'superadmin@gmail.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        // Admin Seeder
+        $admin = User::create([
+            'name'     => 'Admin',
+            'email'    => 'admin@gmail.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        // Create Role
+        $role = Role::create([
+            'name' => 'Admin',
+        ]);
+
+        // Assing Permission to Role
+        $permissions = Permission::pluck('id', 'id')->all();
+        $role->syncPermissions($permissions);
+
+        // Assing Role to User
+        $superAdmin->assignRole($role);
+        $admin->syncRoles($role);
+    }
+
+
+2. B. ii) Edit Database>Seeders>DatabaseSeeder.php:
+ public function run(): void
+    {
+        // User::factory(10)->create();
+
+        User::factory()->create([
+            'name'  => 'Test User',
+            'email' => 'test@example.com',
+        ]);
+
+        // Permission Seeder
+        $this->call([
+            PermissionTableSeeder::class,
+            UserSeeder::class,
+        ]);
+    }
+
+Then, Command: php artisan migrate:fresh --seed
+
+
+
+
+
+
+
+
+
+03. => Laravel blade templating:
+--------------------------------
+03. A. i) https://github.com/mazbaul20/ostad-role-permission/
+Link to Download
+Copy asset file and paste public folder
+
+
+03. A. ii) Create Test Route
+Route::get('/test', function(){
+    return views('backend.layout.app');
+});
+
+
+03) A. iii) Create Views: app.blade.php
+Edit Resources>views>backend>layout>app.blade.php:
+<!doctype html>
+<html lang="en">
+
+<head>
+    @include('backend.layout.head')
+    <title>Role and permission</title>
+</head>
+
+<body>
+    <!--wrapper-->
+    <div class="wrapper">
+        <!--sidebar wrapper -->
+        @include('backend.layout.sidebar')
+        <!--end sidebar wrapper -->
+        <!--start header -->
+        @include('backend.layout.header')
+        <!--end header -->
+        <!--start page wrapper -->
+        <div class="page-wrapper">
+            <div class="page-content">
+                <!-- start-content -->
+                @yield('content')
+                <!-- end-content -->
+            </div>
+        </div>
+        <!--end page wrapper -->
+        <!--start overlay-->
+        <div class="overlay toggle-icon"></div>
+        <!--end overlay-->
+        <!--Start Back To Top Button-->
+        <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+        <!--End Back To Top Button-->
+        <footer class="page-footer">
+            <p class="mb-0">Copyright © 2022. All right reserved.</p>
+        </footer>
+    </div>
+    <!--end wrapper-->
+
+    <!-- search modal -->
+    <div class="modal" id="SearchModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+            <div class="modal-content">
+                <div class="modal-header gap-2">
+                    <div class="position-relative popup-search w-100">
+                        <input class="form-control form-control-lg ps-5 border-3 border-primary" type="search"
+                            placeholder="Search">
+                        <span
+                            class="position-absolute top-50 search-show ms-3 translate-middle-y start-0 top-50 fs-4"><i
+                                class='bx bx-search'></i></span>
+                    </div>
+                    <button type="button" class="btn-close d-md-none" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="search-list">
+                        <p class="mb-1">Html Templates</p>
+                        <div class="list-group">
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action active align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-angular fs-4'></i>Best Html Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-vuejs fs-4'></i>Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-magento fs-4'></i>Responsive Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-shopify fs-4'></i>eCommerce Html Templates</a>
+                        </div>
+                        <p class="mb-1 mt-3">Web Designe Company</p>
+                        <div class="list-group">
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-windows fs-4'></i>Best Html Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-dropbox fs-4'></i>Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-opera fs-4'></i>Responsive Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-wordpress fs-4'></i>eCommerce Html Templates</a>
+                        </div>
+                        <p class="mb-1 mt-3">Software Development</p>
+                        <div class="list-group">
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-mailchimp fs-4'></i>Best Html Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-zoom fs-4'></i>Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-sass fs-4'></i>Responsive Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-vk fs-4'></i>eCommerce Html Templates</a>
+                        </div>
+                        <p class="mb-1 mt-3">Online Shoping Portals</p>
+                        <div class="list-group">
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-slack fs-4'></i>Best Html Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-skype fs-4'></i>Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-twitter fs-4'></i>Responsive Html5 Templates</a>
+                            <a href="javascript:;"
+                                class="list-group-item list-group-item-action align-items-center d-flex gap-2 py-1"><i
+                                    class='bx bxl-vimeo fs-4'></i>eCommerce Html Templates</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end search modal -->
+
+    <!--start switcher-->
+    <div class="switcher-wrapper">
+        <div class="switcher-btn"> <i class='bx bx-cog bx-spin'></i>
+        </div>
+        <div class="switcher-body">
+            <div class="d-flex align-items-center">
+                <h5 class="mb-0 text-uppercase">Theme Customizer</h5>
+                <button type="button" class="btn-close ms-auto close-switcher" aria-label="Close"></button>
+            </div>
+            <hr />
+            <h6 class="mb-0">Theme Styles</h6>
+            <hr />
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="lightmode" checked>
+                    <label class="form-check-label" for="lightmode">Light</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="darkmode">
+                    <label class="form-check-label" for="darkmode">Dark</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="semidark">
+                    <label class="form-check-label" for="semidark">Semi Dark</label>
+                </div>
+            </div>
+            <hr />
+            <div class="form-check">
+                <input class="form-check-input" type="radio" id="minimaltheme" name="flexRadioDefault">
+                <label class="form-check-label" for="minimaltheme">Minimal Theme</label>
+            </div>
+            <hr />
+            <h6 class="mb-0">Header Colors</h6>
+            <hr />
+            <div class="header-colors-indigators">
+                <div class="row row-cols-auto g-3">
+                    <div class="col">
+                        <div class="indigator headercolor1" id="headercolor1"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor2" id="headercolor2"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor3" id="headercolor3"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor4" id="headercolor4"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor5" id="headercolor5"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor6" id="headercolor6"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor7" id="headercolor7"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator headercolor8" id="headercolor8"></div>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <h6 class="mb-0">Sidebar Colors</h6>
+            <hr />
+            <div class="header-colors-indigators">
+                <div class="row row-cols-auto g-3">
+                    <div class="col">
+                        <div class="indigator sidebarcolor1" id="sidebarcolor1"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor2" id="sidebarcolor2"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor3" id="sidebarcolor3"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor4" id="sidebarcolor4"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor5" id="sidebarcolor5"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor6" id="sidebarcolor6"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor7" id="sidebarcolor7"></div>
+                    </div>
+                    <div class="col">
+                        <div class="indigator sidebarcolor8" id="sidebarcolor8"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--end switcher-->
+    <!-- Bootstrap JS -->
+    <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+    <!--plugins-->
+    <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/simplebar/js/simplebar.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/metismenu/js/metisMenu.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js') }}"></script>
+    <script src="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js') }}"></script>
+    <script src="{{ asset('assets/plugins/chartjs/js/chart.js') }}"></script>
+    <script src="{{ asset('assets/js/index.js') }}"></script>
+    <!--app JS-->
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script>
+        new PerfectScrollbar(".app-container");
+    </script>
+    <script>
+        let table = new DataTable('#myTable', {
+            "pageLength": 5,
+            "lengthMenu": [
+                [5, 10, 25, 50, -1],
+                [5, 10, 25, 50, "All"]
+            ]
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+
+
+03) A. iv) Create Views: head.blade.php
+Edit Resources>views>backend>layout>head.blade.php:
+<!-- Required meta tags -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--favicon-->
+<link rel="icon" href="{{ asset('assets/images/favicon-32x32.png') }}" type="image/png" />
+<!--plugins-->
+<link href="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.css') }}" rel="stylesheet" />
+<link href="{{ asset('assets/plugins/simplebar/css/simplebar.css') }}" rel="stylesheet" />
+<link href="{{ asset('assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css') }}" rel="stylesheet" />
+<link href="{{ asset('assets/plugins/metismenu/css/metisMenu.min.css') }}" rel="stylesheet" />
+<!-- loader-->
+<link href="{{ asset('assets/css/pace.min.css') }}" rel="stylesheet" />
+<script src="{{ asset('assets/js/pace.min.js') }}"></script>
+<!-- Bootstrap CSS -->
+<link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ asset('assets/css/bootstrap-extended.css') }}" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link href="{{ asset('assets/css/app.css') }}" rel="stylesheet">
+<link href="{{ asset('assets/css/icons.css') }}" rel="stylesheet">
+<!-- Theme Style CSS -->
+<link rel="stylesheet" href="{{ asset('assets/css/dark-theme.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/semi-dark.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/header-colors.css') }}" />
+
+<!--Datatable -->
+<link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.2.2/r-3.0.3/datatables.min.css" rel="stylesheet">
+<script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.2.2/r-3.0.3/datatables.min.js"></script>
+
+
+
+
+03) A. v) Create Views: sidebar.blade.php
+Edit Resources>views>backend>layout>sidebar.blade.php:
+<div class="sidebar-wrapper" data-simplebar="true">
+    <div class="sidebar-header">
+        <div>
+            <img src="{{ asset('assets/images/logo-icon.png') }}" class="logo-icon" alt="logo icon">
+        </div>
+        <div>
+            <h4 class="logo-text">Rocker</h4>
+        </div>
+        <div class="toggle-icon ms-auto"><i class='bx bx-arrow-back'></i>
+        </div>
+    </div>
+    <!--navigation-->
+    <ul class="metismenu" id="menu">
+        <li>
+            <a href="index.html" class="">
+                <div class="parent-icon"><i class='bx bx-home-alt'></i>
+                </div>
+                <div class="menu-title">Dashboard</div>
+            </a>
+
+        </li>
+        <li>
+            <a href="javascript:;" class="has-arrow">
+                <div class="parent-icon"><i class="bx bx-category"></i></div>
+                <div class="menu-title">Product</div>
+            </a>
+            <ul>
+                <li>
+                    <a href="product-index.html"><i class='bx bx-radio-circle'></i>All Product</a>
+                </li>
+
+                <li>
+                    <a href="product-create.html"><i class='bx bx-radio-circle'></i>Create Product</a>
+                </li>
+
+            </ul>
+        </li>
+
+        <li class="menu-label">Pages</li>
+        <li>
+            <a href="javascript:;" class="has-arrow">
+                <div class="parent-icon"><i class='bx bx-cart'></i>
+                </div>
+                <div class="menu-title">Role and Permission</div>
+            </a>
+            <ul>
+                <li>
+                    <a href="roles-index.html"><i class='bx bx-radio-circle'></i>All Roles</a>
+                </li>
+
+                <li>
+                    <a href="roles-create.html"><i class='bx bx-radio-circle'></i>Create Role</a>
+                </li>
+            </ul>
+        </li>
+
+        <li>
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bx bx-user-circle"></i>
+                </div>
+                <div class="menu-title">Users</div>
+            </a>
+            <ul>
+
+                <li>
+                    <a href="user-index.html"><i class='bx bx-radio-circle'></i>All Users</a>
+                </li>
+
+                <li>
+                    <a href="user-create.html"><i class='bx bx-radio-circle'></i>Create User</a>
+                </li>
+
+            </ul>
+        </li>
+        <li class="menu-label">Forms & Tables</li>
+        <li>
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class='bx bx-message-square-edit'></i>
+                </div>
+                <div class="menu-title">Forms</div>
+            </a>
+            <ul>
+                <li> <a href="form-elements.html"><i class='bx bx-radio-circle'></i>Form Elements</a>
+                </li>
+                <li> <a href="form-input-group.html"><i class='bx bx-radio-circle'></i>Input Groups</a>
+                </li>
+                <li> <a href="form-radios-and-checkboxes.html"><i class='bx bx-radio-circle'></i>Radios &
+                        Checkboxes</a>
+                </li>
+                <li> <a href="form-layouts.html"><i class='bx bx-radio-circle'></i>Forms Layouts</a>
+                </li>
+                <li> <a href="form-validations.html"><i class='bx bx-radio-circle'></i>Form Validation</a>
+                </li>
+                <li> <a href="form-wizard.html"><i class='bx bx-radio-circle'></i>Form Wizard</a>
+                </li>
+                <li> <a href="form-text-editor.html"><i class='bx bx-radio-circle'></i>Text Editor</a>
+                </li>
+                <li> <a href="form-file-upload.html"><i class='bx bx-radio-circle'></i>File Upload</a>
+                </li>
+                <li> <a href="form-date-time-pickes.html"><i class='bx bx-radio-circle'></i>Date Pickers</a>
+                </li>
+                <li> <a href="form-select2.html"><i class='bx bx-radio-circle'></i>Select2</a>
+                </li>
+                <li> <a href="form-repeater.html"><i class='bx bx-radio-circle'></i>Form Repeater</a>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <a class="has-arrow" href="javascript:;">
+                <div class="parent-icon"><i class="bx bx-grid-alt"></i>
+                </div>
+                <div class="menu-title">Tables</div>
+            </a>
+            <ul>
+                <li> <a href="table-basic-table.html"><i class='bx bx-radio-circle'></i>Basic Table</a>
+                </li>
+                <li> <a href="table-datatable.html"><i class='bx bx-radio-circle'></i>Data Table</a>
+                </li>
+            </ul>
+        </li>
+
+    </ul>
+    <!--end navigation-->
+</div>
+
+
+
+
+
+
+03) A. vi) Create Views: dashboard.blade.php
+Edit Resources>views>backend>pages>dashboard.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4">
+        <div class="col">
+            <div class="card radius-10 border-start border-4 border-info">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <p class="mb-0 text-secondary">Total Orders</p>
+                            <h4 class="my-1 text-info">4805</h4>
+                            <p class="mb-0 font-13">+2.5% from last week</p>
+                        </div>
+                        <div class="widgets-icons-2 rounded-circle bg-gradient-blues text-white ms-auto"><i
+                                class='bx bxs-cart'></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card radius-10 border-start border-4 border-danger">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <p class="mb-0 text-secondary">Total Revenue</p>
+                            <h4 class="my-1 text-danger">$84,245</h4>
+                            <p class="mb-0 font-13">+5.4% from last week</p>
+                        </div>
+                        <div class="widgets-icons-2 rounded-circle bg-gradient-burning text-white ms-auto">
+                            <i class='bx bxs-wallet'></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card radius-10 border-start border-4 border-success">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <p class="mb-0 text-secondary">Bounce Rate</p>
+                            <h4 class="my-1 text-success">34.6%</h4>
+                            <p class="mb-0 font-13">-4.5% from last week</p>
+                        </div>
+                        <div class="widgets-icons-2 rounded-circle bg-gradient-ohhappiness text-white ms-auto">
+                            <i class='bx bxs-bar-chart-alt-2'></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card radius-10 border-start border-4 border-warning">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <p class="mb-0 text-secondary">Total Customers</p>
+                            <h4 class="my-1 text-warning">8.4K</h4>
+                            <p class="mb-0 font-13">+8.4% from last week</p>
+                        </div>
+                        <div class="widgets-icons-2 rounded-circle bg-gradient-orange text-white ms-auto">
+                            <i class='bx bxs-group'></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!--end row-->
+
+    <div class="card radius-10">
+        <div class="card-header">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h6 class="mb-0">Recent Orders</h6>
+                </div>
+                <div class="dropdown ms-auto">
+                    <a class="dropdown-toggle dropdown-toggle-nocaret" href="#" data-bs-toggle="dropdown"><i
+                            class='bx bx-dots-horizontal-rounded font-22 text-option'></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="javascript:;">Action</a>
+                        </li>
+                        <li><a class="dropdown-item" href="javascript:;">Another action</a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="javascript:;">Something else here</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Photo</th>
+                            <th>Product ID</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Shipping</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Iphone 5</td>
+                            <td><img src="{{ asset('assets/images/products/01.png') }}" class="product-img-2"
+                                    alt="product img"></td>
+                            <td>#9405822</td>
+                            <td><span class="badge bg-gradient-quepal text-white shadow-sm w-100">Paid</span>
+                            </td>
+                            <td>$1250.00</td>
+                            <td>03 Feb 2020</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-gradient-quepal" role="progressbar" style="width: 100%">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Earphone GL</td>
+                            <td><img src="{{ asset('assets/images/products/02.png') }}" class="product-img-2"
+                                    alt="product img"></td>
+                            <td>#8304620</td>
+                            <td><span class="badge bg-gradient-blooker text-white shadow-sm w-100">Pending</span>
+                            </td>
+                            <td>$1500.00</td>
+                            <td>05 Feb 2020</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-gradient-blooker" role="progressbar" style="width: 60%">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>HD Hand Camera</td>
+                            <td><img src="{{ asset('assets/images/products/03.png') }}" class="product-img-2"
+                                    alt="product img"></td>
+                            <td>#4736890</td>
+                            <td><span class="badge bg-gradient-bloody text-white shadow-sm w-100">Failed</span>
+                            </td>
+                            <td>$1400.00</td>
+                            <td>06 Feb 2020</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-gradient-bloody" role="progressbar" style="width: 70%">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Clasic Shoes</td>
+                            <td><img src="{{ asset('assets/images/products/04.png') }}" class="product-img-2"
+                                    alt="product img"></td>
+                            <td>#8543765</td>
+                            <td><span class="badge bg-gradient-quepal text-white shadow-sm w-100">Paid</span>
+                            </td>
+                            <td>$1200.00</td>
+                            <td>14 Feb 2020</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-gradient-quepal" role="progressbar" style="width: 100%">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Sitting Chair</td>
+                            <td><img src="{{ asset('assets/images/products/06.png') }}" class="product-img-2"
+                                    alt="product img"></td>
+                            <td>#9629240</td>
+                            <td><span class="badge bg-gradient-blooker text-white shadow-sm w-100">Pending</span>
+                            </td>
+                            <td>$1500.00</td>
+                            <td>18 Feb 2020</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-gradient-blooker" role="progressbar" style="width: 60%">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Hand Watch</td>
+                            <td><img src="{{ asset('assets/images/products/05.png') }}" class="product-img-2"
+                                    alt="product img"></td>
+                            <td>#8506790</td>
+                            <td><span class="badge bg-gradient-bloody text-white shadow-sm w-100">Failed</span>
+                            </td>
+                            <td>$1800.00</td>
+                            <td>21 Feb 2020</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-gradient-bloody" role="progressbar" style="width: 40%">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+@endsection
+
+
+
+
+03) A. vii) Create Views: login.blade.php
+Edit Resources>views>backend>auth>login.blade.php:
+<!doctype html>
+<html lang="en">
+
+<head>
+    <!-- Required meta tags -->
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--favicon-->
+    <link rel="icon" href="{{ asset('assets/images/favicon-32x32.png') }}" type="image/png" />
+    <!--plugins-->
+    <link href="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.css') }}" rel="stylesheet" />
+    <link href="{{ asset('assets/plugins/simplebar/css/simplebar.css') }}" rel="stylesheet" />
+    <link href="{{ asset('assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css') }}" rel="stylesheet" />
+    <link href="{{ asset('assets/plugins/metismenu/css/metisMenu.min.css') }}" rel="stylesheet" />
+    <!-- loader-->
+    <link href="{{ asset('assets/css/pace.min.css') }}" rel="stylesheet" />
+    <script src="{{ asset('assets/js/pace.min.js') }}"></script>
+    <!-- Bootstrap CSS -->
+    <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/bootstrap-extended.css') }}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link href="{{ asset('assets/css/app.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/icons.css') }}" rel="stylesheet">
+    <!-- Theme Style CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/css/dark-theme.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/semi-dark.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/header-colors.css') }}" />
+
+    <title>User Login</title>
+</head>
+
+<body class="">
+    <!--wrapper-->
+    <div class="wrapper">
+        <div class="section-authentication-cover">
+            <div class="">
+                <div class="row g-0">
+
+                    <div
+                        class="col-12 col-xl-7 col-xxl-8 auth-cover-left align-items-center justify-content-center d-none d-xl-flex">
+
+                        <div class="card shadow-none bg-transparent rounded-0 mb-0">
+                            <div class="card-body">
+                                <img src="{{ asset('assets/images/login-images/login-cover.svg') }}"
+                                    class="img-fluid auth-img-cover-login" width="650" alt="" />
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 col-xl-5 col-xxl-4 auth-cover-right align-items-center justify-content-center">
+                        <div class="card rounded-0 m-3 shadow-none bg-transparent mb-0">
+                            <div class="card-body p-sm-5">
+                                <div class="">
+                                    <div class="mb-3 text-center">
+                                        <img src="{{ asset('assets/images/logo-icon.png') }}" width="60"
+                                            alt="">
+                                    </div>
+                                    <div class="text-center mb-4">
+                                        <h5 class="">Rocker Admin</h5>
+                                        <p class="mb-0">Please log in to your account</p>
+                                    </div>
+                                    <div class="form-body">
+                                        <form action="" class="row g-3" method="post">
+                                            <div class="col-12">
+                                                <label for="inputEmailAddress" class="form-label">Email</label>
+                                                <input type="email" name="email" class="form-control"
+                                                    id="inputEmailAddress" placeholder="jhon@example.com">
+                                            </div>
+                                            <div class="col-12">
+                                                <label for="inputChoosePassword" class="form-label">Password</label>
+                                                <div class="input-group" id="show_hide_password">
+                                                    <input type="password" name="password"
+                                                        class="form-control border-end-0" id="inputChoosePassword"
+                                                        value="12345678" placeholder="Enter Password"> <a
+                                                        href="javascript:;" class="input-group-text bg-transparent"><i
+                                                            class="bx bx-hide"></i></a>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        id="flexSwitchCheckChecked">
+                                                    <label class="form-check-label"
+                                                        for="flexSwitchCheckChecked">Remember Me</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 text-end"> <a
+                                                    href="authentication-forgot-password.html">Forgot Password ?</a>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="d-grid">
+                                                    <button type="submit" class="btn btn-primary">Sign in</button>
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="text-center ">
+                                                    <p class="mb-0">Don not have an account yet? <a
+                                                            href="authentication-signup.html">Sign up here</a>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="login-separater text-center mb-5"> <span>OR SIGN IN WITH</span>
+                                        <hr>
+                                    </div>
+                                    <div class="list-inline contacts-social text-center">
+                                        <a href="javascript:;"
+                                            class="list-inline-item bg-facebook text-white border-0 rounded-3"><i
+                                                class="bx bxl-facebook"></i></a>
+                                        <a href="javascript:;"
+                                            class="list-inline-item bg-twitter text-white border-0 rounded-3"><i
+                                                class="bx bxl-twitter"></i></a>
+                                        <a href="javascript:;"
+                                            class="list-inline-item bg-google text-white border-0 rounded-3"><i
+                                                class="bx bxl-google"></i></a>
+                                        <a href="javascript:;"
+                                            class="list-inline-item bg-linkedin text-white border-0 rounded-3"><i
+                                                class="bx bxl-linkedin"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!--end row-->
+            </div>
+        </div>
+    </div>
+    <!--end wrapper-->
+    <!-- Bootstrap JS -->
+    <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+    <!--plugins-->
+    <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/simplebar/js/simplebar.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/metismenu/js/metisMenu.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js') }}"></script>
+    <!--Password show & hide js -->
+    <script>
+        $(document).ready(function() {
+            $("#show_hide_password a").on('click', function(event) {
+                event.preventDefault();
+                if ($('#show_hide_password input').attr("type") == "text") {
+                    $('#show_hide_password input').attr('type', 'password');
+                    $('#show_hide_password i').addClass("bx-hide");
+                    $('#show_hide_password i').removeClass("bx-show");
+                } else if ($('#show_hide_password input').attr("type") == "password") {
+                    $('#show_hide_password input').attr('type', 'text');
+                    $('#show_hide_password i').removeClass("bx-hide");
+                    $('#show_hide_password i').addClass("bx-show");
+                }
+            });
+        });
+    </script>
+    <!--app JS-->
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+</body>
+
+</html>
+
+
+
+
+
+04. => Custom login page and logout setup:
+------------------------------------------
+04. A) Dashboard Url When Login Go to Custom Dashboard:
+Edit Route>web.php:
+Route::get('/', function () {
+    return view('welcome');
+});
+
+
+
+04. B) Logout Route Create and Customize Logout and Create User Controller
+04. B. i) Create User Controller
+Command: php artisan make:controller UserController -r
+Edit app>http>controller>UserController.php:
+public function logout(Request $request)
+    {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect('/');
+    }
+
+
+
+
+04. B. ii) Create Route
+web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('user-logout', [UserController::class, 'logout'])->name('user-logout');
+});
+
+
+
+04. B. iii) Edit Resources>views>backend>layout>header.php:
+<li>
+                        <a class="dropdown-item d-flex align-items-center" href="{{ route('user-logout') }}"><i
+                                class="bx bx-log-out-circle"></i><span>Logout</span></a>
+                    </li>
+
+
+
+
+
+04. C) Login Form Customized
+04. C. i) Edit app>http>controller>AuthenticatedSessionController.php:
+public function create(): View
+    {
+        return view('backend.auth.login');
+    }
+
+04. C. ii) Edit Resources>views>backend>auth>login.blade.php:
+<form action="{{ route('login') }}" class="row g-3" method="post">
+                                            @csrf
+                                            <div class="col-12">
+                                                <label for="inputEmailAddress" class="form-label">Email</label>
+                                                <input type="email" name="email" class="form-control"
+                                                    id="inputEmailAddress" placeholder="jhon@example.com">
+                                            </div>
+                                            <div class="col-12">
+                                                <label for="inputChoosePassword" class="form-label">Password</label>
+                                                <div class="input-group" id="show_hide_password">
+                                                    <input type="password" name="password"
+                                                        class="form-control border-end-0" id="inputChoosePassword"
+                                                        value="12345678" placeholder="Enter Password"> <a
+                                                        href="javascript:;" class="input-group-text bg-transparent"><i
+                                                            class="bx bx-hide"></i></a>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        id="flexSwitchCheckChecked">
+                                                    <label class="form-check-label"
+                                                        for="flexSwitchCheckChecked">Remember Me</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 text-end"> <a
+                                                    href="authentication-forgot-password.html">Forgot Password ?</a>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="d-grid">
+                                                    <button type="submit" class="btn btn-primary">Sign in</button>
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="text-center ">
+                                                    <p class="mb-0">Don not have an account yet? <a
+                                                            href="authentication-signup.html">Sign up here</a>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </form>
+
+
+
+
+
+
+
+
+
+
+05. => Role Management in Laravel - Part 1 - List Roles in Blade with Permissions:
+----------------------------------------------------------------------------------
+05. A. i) Create Role Controller
+Command: php artisan make:controller RoleController -r
+Edit app>http>controller>RoleController.php:
+public function index()
+    {
+        // Index
+        $roles = Role::with('permissions')->latest()->get();
+        // return $roles;
+        return view('backend.pages.roles.index', compact('roles'));
+    }
+
+
+05. A. ii) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    // Roles
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+});
+
+
+
+
+05. A. iii) Edit Resources>views>backend>pages>roles>index.blade.php:
+@extends('backend.layout.app')
+
+@section('content')
+    <!--start page wrapper -->
+    <div class="page-wrapper">
+        <div class="page-content">
+            <!-- start-content -->
+
+            <!--breadcrumb-->
+            <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+                <div class="breadcrumb-title pe-3">Tables</div>
+                <div class="ps-3">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 p-0">
+                            <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Roles Table</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="ms-auto">
+                    <div class="btn-group">
+                        <a href="roles-create.html" class="btn btn-primary">Create Role</a>
+                    </div>
+                </div>
+            </div>
+            <!--end breadcrumb-->
+            <h6 class="mb-0 text-uppercase">Role and Permissions</h6>
+            <hr>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <div id="example_wrapper" class="dataTables_wrapper dt-bootstrap5">
+                            <table id="myTable" class="display table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Name</th>
+                                        <th>Permissions</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($roles as $key => $role)
+                                        <tr>
+                                            <td>{{ $key + 1 }}</td>
+                                            <td>{{ $role->name }}</td>
+                                            <td>
+                                                @foreach ($role->permissions as $permission)
+                                                    <span class="badge bg-danger">{{ $permission->name }}</span>
+                                                @endforeach
+
+                                            </td>
+                                            <td class="d-flex gap-2">
+                                                <a href="roles-edit.html" class="btn btn-primary btn-small">edit</a>
+                                                <button type="submit" class="btn btn-danger btn-small">delete</button>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- end-content -->
+        </div>
+    </div>
+    <!--end page wrapper -->
+@endsection
+
+
+
+05. A. iv) Edit Resources>views>backend>layout>sidebar.blade.php:
+<li>
+                    <a href="{{ route('roles.index') }}"><i class='bx bx-radio-circle'></i>All Roles</a>
+                </li>
+
+
+
+
+
+
+
+
+
+06. => Role Management in Laravel - Part 2 Create and store Roles:
+------------------------------------------------------------------
+06. A. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+});
+
+
+
+06. A. ii) Edit Rersources>views>backend>layout>sidebar.blade.php:
+<li>
+                    <a href="{{ route('roles.create') }}"><i class='bx bx-radio-circle'></i>Create Role</a>
+                </li>
+
+
+
+06. A. iii) Edit Rersources>views>backend>pages>roles>index.blade.php:
+<div class="ms-auto">
+                    <div class="btn-group">
+                        <a href="{{ route('roles.create') }}" class="btn btn-primary">Create Role</a>
+                    </div>
+                </div>
+
+
+
+06. A. iv) Controller
+Edit app>http>controller>RoleController.php:
+public function create()
+    {
+        // Create
+        $permissions = Permission::get();
+        return view('backend.pages.roles.create', compact('permissions'));
+    }
+
+public function store(Request $request)
+    {
+        // Validate input
+        $request->validate([
+            'name'       => 'required|unique:roles,name',
+            'permission' => 'required',
+        ]);
+
+        // Create role
+        $role = Role::create(['name' => $request->input('name')]);
+
+        $permissionId = array_map('intval', $request->input('permission'));
+        $role->syncPermissions($permissionId);
+        flash()->success('Role Create Successfull!');
+        return redirect()->route('roles.index');
+    }
+
+
+
+
+
+06. A. v) Create View: create.blade.php
+Edit Resources>views>backend>pages>roles>create.blade.php:
+@extends('backend.layout.app')
+
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Create Role</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="roles-index.html" class="btn btn-primary">All Roles</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Create Role</h5>
+                    <form action="{{ route('roles.store') }}" method="post">
+                        @csrf
+                        <div class="form-group mb-3">
+                            <label for="name" class="col-sm-3 col-form-label">Role Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                    id="name" name="name" value="" placeholder="Enter Your Role Name">
+                                @error('name')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                        </div>
+                        <div class="form-group mb-3">
+                            <div class="col-sm-9 form-check @error('permission') is-invalid @enderror">
+                                @foreach ($permissions as $permission)
+                                    <label class="form-check-label">
+                                        <input type="checkbox" name="permission[{{ $permission->id }}]"
+                                            value="{{ $permission->id }}" class="form-check-input">
+                                        {{ $permission->name }}
+                                    </label>
+                                    <br />
+                                @endforeach
+                                @error('permission')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-3 col-form-label"></label>
+                            <div class="col-sm-9">
+                                <div class="d-md-flex d-grid align-items-center gap-3">
+                                    <button type="submit" class="btn btn-primary px-4">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+06. B) Flash Message Package Use Link: https://php-flasher.io/laravel/
+Command: composer require php-flasher/flasher-laravel
+Then, Command: php artisan flasher:install
+
+Usage:
+// Success message
+flash()->success('Your changes have been saved!');
+
+// Error message
+flash()->error('Something went wrong!');
+
+// Warning message
+flash()->warning('Please review your data before proceeding.');
+
+// Info message
+flash()->info('The system will be down for maintenance tonight.');
+
+flash()->success('Your profile has been updated successfully.', 'Profile Updated');
+flash()
+    ->option('position', 'top-center')  // Position on the screen
+    ->option('timeout', 5000)           // How long to display (milliseconds)
+    ->option('rtl', true)               // Right-to-left support
+    ->success('Your changes have been saved!');
+
+
+
+
+
+
+
+
+
+
+07. => Role Management in Laravel - Part 3 Edit and Update Roles:
+-----------------------------------------------------------------
+07. A. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+    Route::put('/roles/{id}/update', [RoleController::class, 'update'])->name('roles.update');
+});
+
+
+
+07. A. ii) Edit app>http>controller>RoleController.php:
+ public function edit(string $id)
+    {
+        // Edit
+        $permissions    = Permission::all();
+        $role           = Role::with('Permissions')->findOrFail($id);
+        $rolePermission = $role->Permissions->pluck('id')->all();
+        return view('backend.pages.roles.edit', compact(['permissions', 'role', 'rolePermission']));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        // Validate input
+        $request->validate([
+            'name'       => 'required|unique:roles,name,' . $id,
+            'permission' => 'required',
+        ]);
+
+        $role       = Role::findOrFail($id);
+        $role->name = $request->input('name');
+        $role->save();
+        $permissionId = array_map('intval', $request->input('permission'));
+        $role->syncPermissions($permissionId);
+        flash()->success('Role Update Successfully!');
+        return redirect()->route('roles.index');
+    }
+
+
+
+07. A. iii) Edit Resources>views>backend>pages>roles>index.blade.php:
+<a href="{{ route('roles.edit', $role->id) }}" class="btn btn-primary btn-small">edit</a>
+
+
+
+
+07. A. iv) Create View: edit.blade.php
+Edit Resources>views>backend>pages>roles>edit.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit Role</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="{{ route('roles.index') }}" class="btn btn-primary">All Roles</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Edit Role</h5>
+                    <form action="{{ route('roles.update', $role->id) }}" method="post">
+                        @csrf
+                        @method('PUT')
+                        <div class="form-group mb-3">
+                            <label for="name" class="col-sm-3 col-form-label">Role Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control" id="name" name="name"
+                                    value="{{ $role->name }}" placeholder="Enter Your Role Name">
+                            </div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <div class="col-sm-9 form-check">
+                                @foreach ($permissions as $permission)
+                                    <label class="form-check-label">
+                                        <input type="checkbox" name="permission[{{ $permission->id }}]"
+                                            value="{{ $permission->id }}" class="form-check-input"
+                                            {{ in_array($permission->id, $rolePermission) ? 'checked' : '' }}>
+                                        {{ $permission->name }}
+                                    </label>
+                                    <br />
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-3 col-form-label"></label>
+                            <div class="col-sm-9">
+                                <div class="d-md-flex d-grid align-items-center gap-3">
+                                    <button type="submit" class="btn btn-primary px-4">Save change</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+
+08. => Role Management in Laravel - Part 4 Delete Roles:
+--------------------------------------------------------
+08. A. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
+});
+
+
+
+08. A. ii) Edit Resources>views>backend>pages>roles>index.blade.php:
+<form action="{{ route('roles.destroy', $role->id) }}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" onclick="return confirm('Are you sure?')"
+                                                class="btn btn-danger px-4">Delete</button>
+                                        </form>
+
+
+
+08. A. iii) Edit app>http>controller>RoleController.php:
+public function destroy(string $id)
+    {
+        // Delete
+        Role::findOrFail($id)->delete();
+        sweetalert()->success('Role Delete Successfull!');
+        return redirect()->back();
+    }
+
+
+
+
+
+
+09. => User Management in Laravel - Part 1 List Users in Blade with Roles:
+--------------------------------------------------------------------------
+09. A. i) Create Routes>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    // All User Routes
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+});
+
+
+
+09. A. ii) Edit Resources>views>backend>layout>sidebar.blade.php:
+<li>
+                    <a href="{{ route('users.index') }}"><i class='bx bx-radio-circle'></i>All Users</a>
+                </li>
+
+
+
+09. A. iii) Create View: index.blade.php
+Resources>views>backend>pages>users>index.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Data Table</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="user-create.html" class="btn btn-primary">Create User</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <h6 class="mb-0 text-uppercase">DataTable Example</h6>
+    <hr>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <div id="example_wrapper" class="dataTables_wrapper dt-bootstrap5">
+                    <table id="myTable" class="display table table-striped">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Name</th>
+                                <th>Roles</th>
+                                <th>Email</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($users as $key => $user)
+                                <tr>
+                                    <td>{{ $key + 1 }}</td>
+                                    <td>{{ $user->name }}</td>
+                                    <td>
+                                        @foreach ($user->roles as $role)
+                                            <span class="badge bg-danger">{{ $role->name }}</span>
+                                        @endforeach
+                                    </td>
+                                    <td>{{ $user->email }}</td>
+                                    <td class="d-flex gap-2">
+                                        <a href="user-edit.html" class="btn btn-primary btn-small">edit</a>
+                                        <button type="submit" class="btn btn-danger btn-small">delete</button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- end-content -->
+@endsection
+
+
+
+09. A. iv) Edit app>http>controller>UserController.php:
+public function index()
+    {
+        // Index
+        $users = User::with('roles')->get();
+        return view('backend.pages.users.index', compact('users'));
+    }
+
+
+
+
+
+
+
+10. => User Management in Laravel - Part 2 Create and store Users:
+-------------------------------------------------------------------
+10. A. i) Create Route>web.php
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('/users/store', [UserController::class, 'store'])->name('users.store');
+});
+
+
+10. A. ii) Edit Resources>views>backend>layout>sidebar.blade.php:
+<li>
+                    <a href="{{ route('users.create') }}"><i class='bx bx-radio-circle'></i>Create User</a>
+                </li>
+
+
+
+10. A. iii) Edit Resources>views>backend>pages>users>index.blade.php:
+<a href="{{ route('users.create') }}" class="btn btn-primary">Create User</a>
+
+
+
+10. A. iv) Edit app>http>controller>UserController.php:
+public function create()
+    {
+        // Create
+        $roles = Role::latest()->get();
+        return view('backend.pages.users.create', compact('roles'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        // Store
+        $request->validate([
+            'name'     => 'required',
+            'email'    => 'required|unique:users,email',
+            'password' => 'required|same:confirm_password',
+            'roles'    => 'required',
+        ]);
+        $user = User::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
+        $user->assignRole($request->roles);
+        flash()->success('User Create Successfull!');
+        return redirect()->route('users.index');
+    }
+
+
+
+10. A. v) Create View: create.blade.php:
+Edit Resources>views>backend>pages>users>create.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Data Table</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="{{ route('users.index') }}" class="btn btn-primary">All Users</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <div class="row">
+        <div class="col-lg-12 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Create Products</h5>
+                    <form action="{{ route('users.store') }}" method="post">
+                        @csrf
+                        <div class="row mb-3">
+                            <label for="name" class="col-sm-3 col-form-label">Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                    id="name" name="name" value="{{ old('name') }}" placeholder="Enter Your Name">
+                            </div>
+                            @error('name')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="email" class="col-sm-3 col-form-label">Email</label>
+                            <div class="col-sm-9 @error('email') is-invalid @enderror">
+                                <input type="email" class="form-control " id="email" name="email"
+                                    value="{{ old('email') }}" placeholder="Enter your email">
+                            </div>
+                            @error('email')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="row mb-3">
+                            <label for="password" class="col-sm-3 col-form-label">Password</label>
+                            <div class="col-sm-9 @error('password') is-invalid @enderror">
+                                <input type="password" class="form-control " id="password" name="password" value=""
+                                    placeholder="Enter your password">
+                            </div>
+                            @error('password')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password" class="col-sm-3 col-form-label">Confirm Password</label>
+                            <div class="col-sm-9 @error('confirm_password') is-invalid @enderror">
+                                <input type="password" class="form-control " id="confirm_password" name="confirm_password"
+                                    value="" placeholder="Enter confirm password">
+                            </div>
+                            @error('confirm_password')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="role" class="col-sm-3 col-form-label">Select Role</label>
+                            <div class="col-sm-9 @error('roles') is-invalid @enderror">
+                                <select multiple class="form-select" name="roles[]">
+                                    <option selected="" disabled>Select Roles</option>
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->name }}">{{ $role->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('roles')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+                            <label class="col-sm-3 col-form-label"></label>
+                            <div class="col-sm-9">
+                                <div class="d-md-flex d-grid align-items-center gap-3">
+                                    <button type="submit" class="btn btn-primary px-4">Save</button>
+                                    <button type="reset" class="btn btn-light px-4">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+
+11. => User Management in Laravel - Part 3 Edit and Update Users:
+-----------------------------------------------------------------
+11. A. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{id}/update', [UserController::class, 'update'])->name('users.update');
+});
+
+
+
+
+11. A. ii) Edit Resources>views>backend>pages>users>index.blade.php:
+<a href="{{ route('users.edit', $user->id) }}" class="btn btn-primary btn-small">edit</a>
+
+
+
+11. A. iii) Edit app>http>controller>UserController.php:
+public function edit(string $id)
+    {
+        // Edit
+        $user     = User::findOrFail($id);
+        $roles    = Role::latest()->get();
+        $userRole = $user->roles->pluck('name');
+        return view('backend.pages.users.edit', compact(['user', 'roles', 'userRole']));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        // Update
+        $request->validate([
+            'name'     => 'required',
+            'email'    => 'required|unique:users,email,' . $id,
+            'password' => 'nullable|same:confirm_password',
+            'roles'    => 'required',
+        ]);
+        $user = User::findOrFail($id);
+        $user->update([
+            'name'  => $request->name,
+            'email' => $request->email,
+        ]);
+
+        if ($request->has('password')) {
+            $user->update([
+                'password' => Hash::make($request->password),
+            ]);
+        }
+        $user->syncRoles($request->roles);
+        flash()->success('User Updated Successfull!');
+        return redirect()->route('users.index');
+    }
+
+
+
+11. A. iv) Create View: edit.blade.php;
+Edit Resources>views>backend>pages>users>edit.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Data Table</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="{{ route('users.index') }}" class="btn btn-primary">All Users</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <div class="row">
+        <div class="col-lg-12 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Create Products</h5>
+                    <form action="{{ route('users.update', $user->id) }}" method="post">
+                        @csrf
+                        @method('PUT')
+                        <div class="row mb-3">
+                            <label for="name" class="col-sm-3 col-form-label">Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                    id="name" name="name" value="{{ $user->name, old('name') }}"
+                                    placeholder="Enter Your Name">
+                            </div>
+                            @error('name')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="email" class="col-sm-3 col-form-label">Email</label>
+                            <div class="col-sm-9 @error('email') is-invalid @enderror">
+                                <input type="email" class="form-control " id="email" name="email"
+                                    value="{{ $user->email, old('email') }}" placeholder="Enter your email">
+                            </div>
+                            @error('email')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="row mb-3">
+                            <label for="password" class="col-sm-3 col-form-label">Password</label>
+                            <div class="col-sm-9 @error('password') is-invalid @enderror">
+                                <input type="password" class="form-control " id="password" name="password" value=""
+                                    placeholder="Enter your password">
+                            </div>
+                            @error('password')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="password" class="col-sm-3 col-form-label">Confirm Password</label>
+                            <div class="col-sm-9 @error('confirm_password') is-invalid @enderror">
+                                <input type="password" class="form-control " id="confirm_password" name="confirm_password"
+                                    value="" placeholder="Enter confirm password">
+                            </div>
+                            @error('confirm_password')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="role" class="col-sm-3 col-form-label">Select Role</label>
+                            <div class="col-sm-9 @error('roles') is-invalid @enderror">
+                                <select multiple class="form-select" name="roles[]">
+                                    <option selected="" disabled>Select Roles</option>
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->name }}"
+                                            {{ $userRole->contains($role->name) ? 'selected' : '' }}>{{ $role->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('roles')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+                            <label class="col-sm-3 col-form-label"></label>
+                            <div class="col-sm-9">
+                                <div class="d-md-flex d-grid align-items-center gap-3">
+                                    <button type="submit" class="btn btn-primary px-4">Update</button>
+                                    <button type="reset" class="btn btn-light px-4">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+
+
+12. => User Management in Laravel - Part 4 Delete Users:
+--------------------------------------------------------
+12. A. i) Create>Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::delete('/users/{id}/delete', [UserController::class, 'destroy'])->name('users.destroy');
+});
+
+
+12. A. ii) Edit Resources>views>backend>pages>users>index.blade.php:
+<form action="{{ route('users.destroy', $user->id) }}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" onclick="return confirm('Are you sure?')"
+                                                class="btn btn-danger px-4">delete</button>
+                                        </form>
+
+
+
+12. A. iii) Edit app>http>controller>UserController.php:
+public function destroy(string $id)
+    {
+        // Delete
+        User::findOrFail($id)->delete();
+        sweetalert()->success('User Delete Successfully!');
+        return redirect()->back();
+    }
+
+
+
+
+
+
+
+
+13. => Product Management in Laravel - Part 1 List Products in Blade:
+---------------------------------------------------------------------
+13. A) Create Product Table and Model
+Command: php artisan make:model Product -m
+
+13. A. i) Edit Database>migrations>2025_08_11_043623_create_products_table.php:
+Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->decimal('price', 10, 2);
+            $table->integer('quantity');
+            $table->timestamps();
+        });
+then, Command: php artisan migrate
+
+
+13. A. ii) Edit app>Model>Product.php:
+// Protected fillable attributes
+    protected $fillable = [
+        'name',
+        'description',
+        'price',
+        'quantity',
+    ];
+
+
+
+13. B) Create Controller
+Command: php artisan make:controller ProductController -r
+Edit app>http>controller>ProductController.php:
+public function index()
+    {
+        // List
+        $products = Product::latest()->get();
+        return view('backend.pages.products.index', compact('products'));
+    }
+
+
+
+13. C. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    // Products Routes
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+});
+
+
+
+
+13. C. ii) Edit Resources>views>backend>layout>sidebar.blade.php:
+<li>
+                    <a href="{{ route('products.index') }}"><i class='bx bx-radio-circle'></i>All Product</a>
+                </li>
+
+
+
+13. D) Create View: index.blade.php
+Edit Resources>views>backend>pages>products>index.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Product Table</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="product-create.html" class="btn btn-primary">Create Product</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <h6 class="mb-0 text-uppercase">Product List</h6>
+    <hr>
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <div id="example_wrapper" class="dataTables_wrapper dt-bootstrap5">
+                    <table id="myTable" class="display table table-striped">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($products as $key => $product)
+                                <tr>
+                                    <td>{{ $key + 1 }}</td>
+                                    <td>{{ $product->name }}</td>
+                                    <td>{{ $product->description }}</td>
+                                    <td>{{ $product->price }}</td>
+                                    <td>{{ $product->quantity }}</td>
+                                    <td class="d-flex gap-2">
+                                        <a href="product-edit.html" class="btn btn-primary btn-small">edit</a>
+                                        <button type="submit" class="btn btn-danger btn-small">delete</button>
+                                    </td>
+                                </tr>
+                            @endforeach
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+
+
+14. => User Management in Laravel - Part 2 Create and store Users:
+------------------------------------------------------------------
+14. A. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/products/store', [ProductController::class, 'store'])->name('products.store');
+});
+
+
+
+14. A. ii) Edit Resources>views>backend>layout>sidebar.blade.php:
+<li>
+                    <a href="{{ route('products.create') }}"><i class='bx bx-radio-circle'></i>Create Product</a>
+                </li>
+
+
+
+
+14. A. iii) Edit Resources>views>backend>pages>products>index.blade.php:
+<a href="{{ route('products.create') }}" class="btn btn-primary">Create Product</a>
+
+
+
+14. A. iv) Edit app>http>controller>ProductController.php:
+public function create()
+    {
+        // create
+        return view('backend.pages.products.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        // Store
+        $request->validate([
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|numeric',
+            'quantity'    => 'required|integer',
+            'description' => 'nullable|string',
+        ]);
+        Product::create([
+            'name'        => $request->name,
+            'price'       => $request->price,
+            'quantity'    => $request->quantity,
+            'description' => $request->description,
+        ]);
+        flash()->success('Product created successfully.');
+        return redirect()->route('products.index');
+    }
+
+
+
+14. A. ii) Edit Resources>views>backend>pages>products>create.blade.php:
+@extends('backend.layout.app')
+
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Data Table</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="{{ route('products.index') }}" class="btn btn-primary">All Product</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <div class="row">
+        <div class="col-lg-12 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Create Products</h5>
+                    <form action="{{ route('products.store') }}" method="post">
+                        @csrf
+                        <div class="row mb-3">
+                            <label for="name" class="col-sm-3 col-form-label">Product Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                    id="name" name="name" value="{{ old('name') }}" placeholder="Enter Your Name">
+                            </div>
+                            @error('name')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="price" class="col-sm-3 col-form-label">Product price</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control @error('price') is-invalid @enderror"
+                                    id="price" name="price" value="{{ old('price') }}" placeholder="Product price">
+                            </div>
+                            @error('price')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="quantity" class="col-sm-3 col-form-label">Quantity</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control @error('quantity') is-invalid @enderror"
+                                    id="quantity" name="quantity" value="{{ old('quantity') }}"
+                                    placeholder="Product quantity">
+                            </div>
+                            @error('quantity')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="description" class="col-sm-3 col-form-label">Description</label>
+                            <div class="col-sm-9">
+                                <textarea class="form-control @error('description') is-invalid
+                                @enderror"
+                                    id="description" name="description" rows="3" placeholder="description">{{ old('description') }}</textarea>
+                            </div>
+                            @error('description')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+                            <label class="col-sm-3 col-form-label"></label>
+                            <div class="col-sm-9">
+                                <div class="d-md-flex d-grid align-items-center gap-3">
+                                    <button type="submit" class="btn btn-primary px-4">Save</button>
+                                    <button type="reset" class="btn btn-light px-4">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+15. => Product Management in Laravel - Part 3 Edit and Update Products:
+-----------------------------------------------------------------------
+15. A. i) Create Route>web.php:
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{id}/update', [ProductController::class, 'update'])->name('products.update');
+});
+
+
+
+
+15. A. ii) Edit Resources>views>backend>pages>products>index.blade.php:
+<a href="{{ route('products.edit', $product->id) }}" class="btn btn-primary btn-small">edit</a>
+
+
+
+
+15. A. iii) Edit app>http>Controller>ProductController.php:
+ public function edit(string $id)
+    {
+        // Edit
+        $product = Product::findOrFail($id);
+        return view('backend.pages.products.edit', compact('product'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        // Update
+        $request->validate([
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|numeric',
+            'quantity'    => 'required|integer',
+            'description' => 'nullable|string',
+        ]);
+        $product = Product::findOrFail($id);
+        $product->update([
+            'name'        => $request->name,
+            'price'       => $request->price,
+            'quantity'    => $request->quantity,
+            'description' => $request->description,
+        ]);
+        flash()->success('Product updated successfully.');
+        return redirect()->route('products.index');
+    }
+
+
+
+15. A. iv) Edit Resources>views>backend>pages>products>edit.blade.php:
+@extends('backend.layout.app')
+
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Data Table</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="ms-auto">
+            <div class="btn-group">
+                <a href="{{ route('products.index') }}" class="btn btn-primary">All Product</a>
+            </div>
+        </div>
+    </div>
+    <!--end breadcrumb-->
+    <div class="row">
+        <div class="col-lg-12 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="mb-4">Edit Products</h5>
+                    <form action="{{ route('products.update', $product->id) }}" method="post">
+                        @csrf
+                        @method('PUT')
+                        <div class="row mb-3">
+                            <label for="name" class="col-sm-3 col-form-label">Product Name</label>
+                            <div class="col-sm-9">
+                                <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                    id="name" name="name" value="{{ $product->name, old('name') }}"
+                                    placeholder="Enter Your Name">
+                            </div>
+                            @error('name')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="price" class="col-sm-3 col-form-label">Product price</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control @error('price') is-invalid @enderror"
+                                    id="price" name="price" value="{{ $product->price, old('price') }}"
+                                    placeholder="Product price">
+                            </div>
+                            @error('price')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="quantity" class="col-sm-3 col-form-label">Quantity</label>
+                            <div class="col-sm-9">
+                                <input type="number" class="form-control @error('quantity') is-invalid @enderror"
+                                    id="quantity" name="quantity" value="{{ $product->quantity, old('quantity') }}"
+                                    placeholder="Product quantity">
+                            </div>
+                            @error('quantity')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+                        <div class="row mb-3">
+                            <label for="description" class="col-sm-3 col-form-label">Description</label>
+                            <div class="col-sm-9">
+                                <textarea class="form-control @error('description') is-invalid
+                                @enderror"
+                                    id="description" name="description" rows="3" placeholder="description">{{ $product->description, old('description') }}</textarea>
+                            </div>
+                            @error('description')
+                                <div class="alert alert-danger">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+                            <label class="col-sm-3 col-form-label"></label>
+                            <div class="col-sm-9">
+                                <div class="d-md-flex d-grid align-items-center gap-3">
+                                    <button type="submit" class="btn btn-primary px-4">Update</button>
+                                    <button type="reset" class="btn btn-light px-4">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+16. => Product Management in Laravel - Part 4 Delete Products:
+--------------------------------------------------------------
+16. A. i) Create Route>web.php:
+
+Route::middleware('auth', 'verified')->group(function () {
+    Route::delete('/products/{id}/delete', [ProductController::class, 'destroy'])->name('products.destroy');
+});
+
+
+16. A. ii) Edit Resources>views>backend>pages>products>index.blade.php:
+<form action="{{ route('products.destroy', $product->id) }}" method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-small">delete</button>
+                                        </form>
+
+
+
+16. A. iii) Edit app>http>controller>ProductController.php:
+public function destroy(string $id)
+    {
+        // Delete
+        $product = Product::findOrFail($id);
+        $product->delete();
+        sweetalert()->success('Product deleted successfully.');
+        return redirect()->back();
+    }
+
+
+
+
+
+
+
+
+
+17. => User Role and Permission setup in Laravel - Part-1 Middleware and Blade Authorization setup:
+---------------------------------------------------------------------------------------------------
+17. A. i) https://spatie.be/docs/laravel-permission/v6/basic-usage/middleware
+ai link theke middleware code copy kore bosabo
+Edit Bootstrap>app.php:
+->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+        ]);
+    })
+
+
+
+
+17. A. ii) Edit Route>web.php:
+ইচ্ছা মতো permission দিবো।
+
+Route::middleware('auth', 'verified')->group(function () {
+    Route::get('user-logout', [UserController::class, 'logout'])->name('user-logout');
+
+    // All Roles Route
+    Route::get('/roles', [RoleController::class, 'index'])->middleware('permission:role-menu|role-list')->name('roles.index');
+    Route::get('/roles/create', [RoleController::class, 'create'])->middleware('permission:role-create')->name('roles.create');
+    Route::post('/roles', [RoleController::class, 'store'])->middleware('permission:role-create')->name('roles.store');
+    Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])->middleware('permission:role-edit')->name('roles.edit');
+    Route::put('/roles/{id}/update', [RoleController::class, 'update'])->middleware('permission:role-edit')->name('roles.update');
+    Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->middleware('permission:role-delete')->name('roles.destroy');
+
+    // All User Routes
+    Route::get('/users', [UserController::class, 'index'])->middleware('permission:user-menu|user-list')->name('users.index');
+    Route::get('/users/create', [UserController::class, 'create'])->middleware('permission:user-create')->name('users.create');
+    Route::post('/users/store', [UserController::class, 'store'])->middleware('permission:user-create')->name('users.store');
+    Route::get('/users/{id}/edit', [UserController::class, 'edit'])->middleware('permission:user-edit')->name('users.edit');
+    Route::put('/users/{id}/update', [UserController::class, 'update'])->middleware('permission:user-edit')->name('users.update');
+    Route::delete('/users/{id}/delete', [UserController::class, 'destroy'])->middleware('permission:user-delete')->name('users.destroy');
+
+    // Products Routes
+    Route::get('/products', [ProductController::class, 'index'])->middleware('permission:product-menu|product-list')->name('products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])->middleware('permission:product-create')->name('products.create');
+    Route::post('/products/store', [ProductController::class, 'store'])->middleware('permission:product-create')->name('products.store');
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->middleware('permission:product-edit')->name('products.edit');
+    Route::put('/products/{id}/update', [ProductController::class, 'update'])->middleware('permission:product-edit')->name('products.update');
+    Route::delete('/products/{id}/delete', [ProductController::class, 'destroy'])->middleware('permission:product-delete')->name('products.destroy');
+});
+
+
+
+
+
+17. A. iii) ইচ্চামতো Permission দিবো।
+Edit Resources>views>backend>layout>sidebar.blade.php:
+
+        @can('product-menu')
+            <li>
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class="bx bx-category"></i></div>
+                    <div class="menu-title">Product</div>
+                </a>
+                <ul>
+                    @can('product-list')
+                        <li>
+                            <a href="{{ route('products.index') }}"><i class='bx bx-radio-circle'></i>All Product</a>
+                        </li>
+                    @endcan
+
+                    @can('product-create')
+                        <li>
+                            <a href="{{ route('products.create') }}"><i class='bx bx-radio-circle'></i>Create Product</a>
+                        </li>
+                    @endcan
+                </ul>
+            </li>
+        @endcan
+
+        <li class="menu-label">Pages</li>
+
+        @can('role-menu')
+            <li>
+                <a href="javascript:;" class="has-arrow">
+                    <div class="parent-icon"><i class='bx bx-cart'></i>
+                    </div>
+                    <div class="menu-title">Role and Permission</div>
+                </a>
+                <ul>
+                    @can('role-list')
+                        <li>
+                            <a href="{{ route('roles.index') }}"><i class='bx bx-radio-circle'></i>All Roles</a>
+                        </li>
+                    @endcan
+                    @can('role-create')
+                        <li>
+                            <a href="{{ route('roles.create') }}"><i class='bx bx-radio-circle'></i>Create Role</a>
+                        </li>
+                    @endcan
+                </ul>
+            </li>
+        @endcan
+
+        @can('user-menu')
+            <li>
+                <a class="has-arrow" href="javascript:;">
+                    <div class="parent-icon"><i class="bx bx-user-circle"></i>
+                    </div>
+                    <div class="menu-title">Users</div>
+                </a>
+                <ul>
+
+                    @can('user-list')
+                        <li>
+                            <a href="{{ route('users.index') }}"><i class='bx bx-radio-circle'></i>All Users</a>
+                        </li>
+                    @endcan
+
+                    @can('user-create')
+                        <li>
+                            <a href="{{ route('users.create') }}"><i class='bx bx-radio-circle'></i>Create User</a>
+                        </li>
+                    @endcan
+
+                </ul>
+            </li>
+        @endcan
+
+
+
+
+
+
+
+
+
+17. B) User Page এ ইচ্ছামতো Permission দিবো।
+17. B. i) Edit Resources>views>backend>pages>users>index.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Data Table</li>
+                </ol>
+            </nav>
+        </div>
+        @can('user-create')
+            <div class="ms-auto">
+                <div class="btn-group">
+                    <a href="{{ route('users.create') }}" class="btn btn-primary">Create User</a>
+                </div>
+            </div>
+        @endcan
+    </div>
+    <!--end breadcrumb-->
+    <h6 class="mb-0 text-uppercase">DataTable Example</h6>
+    <hr>
+    @can('user-list')
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <div id="example_wrapper" class="dataTables_wrapper dt-bootstrap5">
+                        <table id="myTable" class="display table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Name</th>
+                                    <th>Roles</th>
+                                    <th>Email</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($users as $key => $user)
+                                    <tr>
+                                        <td>{{ $key + 1 }}</td>
+                                        <td>{{ $user->name }}</td>
+                                        <td>
+                                            @foreach ($user->roles as $role)
+                                                <span class="badge bg-danger">{{ $role->name }}</span>
+                                            @endforeach
+                                        </td>
+                                        <td>{{ $user->email }}</td>
+                                        <td class="d-flex gap-2">
+                                            @can('user-edit')
+                                                <a href="{{ route('users.edit', $user->id) }}"
+                                                    class="btn btn-primary btn-small">edit</a>
+                                            @endcan
+                                            @can('user-delete')
+                                                <form action="{{ route('users.destroy', $user->id) }}" method="post">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" onclick="return confirm('Are you sure?')"
+                                                        class="btn btn-danger px-4">delete</button>
+                                                </form>
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endcan
+
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+
+
+
+
+
+17. C) Product Page ইচ্চামতো Permission দিবো।
+17. C. i) Edit Resources>views>backend>pages>products>indxe.blade.php:
+@extends('backend.layout.app')
+@section('content')
+    <!-- start-content -->
+
+    <!--breadcrumb-->
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Tables</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Product Table</li>
+                </ol>
+            </nav>
+        </div>
+        @can('product-create')
+            <div class="ms-auto">
+                <div class="btn-group">
+                    <a href="{{ route('products.create') }}" class="btn btn-primary">Create Product</a>
+                </div>
+            </div>
+        @endcan
+    </div>
+    <!--end breadcrumb-->
+    <h6 class="mb-0 text-uppercase">Product List</h6>
+    <hr>
+    @can('product-list')
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <div id="example_wrapper" class="dataTables_wrapper dt-bootstrap5">
+                        <table id="myTable" class="display table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($products as $key => $product)
+                                    <tr>
+                                        <td>{{ $key + 1 }}</td>
+                                        <td>{{ $product->name }}</td>
+                                        <td>{{ $product->description }}</td>
+                                        <td>{{ $product->price }}</td>
+                                        <td>{{ $product->quantity }}</td>
+                                        <td class="d-flex gap-2">
+                                            @can('product-edit')
+                                                <a href="{{ route('products.edit', $product->id) }}"
+                                                    class="btn btn-primary btn-small">edit</a>
+                                            @endcan
+                                            @can('product-delete')
+                                                <form action="{{ route('products.destroy', $product->id) }}" method="POST"
+                                                    onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-danger btn-small">delete</button>
+                                                </form>
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                @endforeach
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endcan
+
+    <!-- end-content -->
+@endsection
+
+
+
+
+
+17. D) Role Page ইচ্চামতো Permission দিবো।
+17. D. i) Edit Resources>views>backend>pages>roles>indxe.blade.php:
+
+
+
+
+
+
+
