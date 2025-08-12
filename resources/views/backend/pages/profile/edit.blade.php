@@ -26,14 +26,14 @@
             <div class="card">
                 <div class="card-body p-4">
                     <h5 class="mb-4">Create Products</h5>
-                    <form action="{{ route('profile.update', $user->id) }}" method="post">
+                    <form action="{{ route('user-profile.update', $user->id) }}" method="post">
                         @csrf
                         @method('PUT')
                         <div class="row mb-3">
                             <label for="name" class="col-sm-3 col-form-label">Name</label>
                             <div class="col-sm-9">
                                 <input type="text" class="form-control @error('name') is-invalid @enderror"
-                                    id="name" name="name" value="{{ $user->name, old('name') }}"
+                                    id="name" name="name" value="{{ $user->name ?? old('name') }}"
                                     placeholder="Enter Your Name">
                             </div>
                             @error('name')
@@ -45,7 +45,7 @@
                             <label for="email" class="col-sm-3 col-form-label">Email</label>
                             <div class="col-sm-9 @error('email') is-invalid @enderror">
                                 <input type="email" class="form-control " id="email" name="email"
-                                    value="{{ $user->email, old('email') }}" placeholder="Enter your email">
+                                    value="{{ $user->email ?? old('email') }}" placeholder="Enter your email">
                             </div>
                             @error('email')
                                 <div class="text-danger">{{ $message }}</div>

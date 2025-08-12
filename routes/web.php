@@ -24,8 +24,8 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth', 'verified')->group(function () {
     Route::get('user-logout', [UserController::class, 'logout'])->name('user-logout');
-    Route::get('/profile', [UserController::class, 'profileEdit'])->name('profile.edit');
-    Route::put('/profile/{id}', [UserController::class, 'profileUpdate'])->name('profile.update');
+    Route::get('/user-profile', [UserController::class, 'profileEdit'])->name('user-profile.edit');
+    Route::put('/user-profile/{id}', [UserController::class, 'profileUpdate'])->name('user-profile.update');
 
     // All Roles Route
     Route::get('/roles', [RoleController::class, 'index'])->middleware('permission:role-menu|role-list')->name('roles.index');

@@ -34,7 +34,7 @@
                             <label for="name" class="col-sm-3 col-form-label">Product Name</label>
                             <div class="col-sm-9">
                                 <input type="text" class="form-control @error('name') is-invalid @enderror"
-                                    id="name" name="name" value="{{ $product->name, old('name') }}"
+                                    id="name" name="name" value="{{ $product->name ?? old('name') }}"
                                     placeholder="Enter Your Name">
                             </div>
                             @error('name')
@@ -46,7 +46,7 @@
                             <label for="price" class="col-sm-3 col-form-label">Product price</label>
                             <div class="col-sm-9">
                                 <input type="number" class="form-control @error('price') is-invalid @enderror"
-                                    id="price" name="price" value="{{ $product->price, old('price') }}"
+                                    id="price" name="price" value="{{ $product->price ?? old('price') }}"
                                     placeholder="Product price">
                             </div>
                             @error('price')
@@ -58,7 +58,7 @@
                             <label for="quantity" class="col-sm-3 col-form-label">Quantity</label>
                             <div class="col-sm-9">
                                 <input type="number" class="form-control @error('quantity') is-invalid @enderror"
-                                    id="quantity" name="quantity" value="{{ $product->quantity, old('quantity') }}"
+                                    id="quantity" name="quantity" value="{{ $product->quantity ?? old('quantity') }}"
                                     placeholder="Product quantity">
                             </div>
                             @error('quantity')
@@ -71,7 +71,7 @@
                             <div class="col-sm-9">
                                 <textarea class="form-control @error('description') is-invalid
                                 @enderror"
-                                    id="description" name="description" rows="3" placeholder="description">{{ $product->description, old('description') }}</textarea>
+                                    id="description" name="description" rows="3" placeholder="description">{{ $product->description ?? old('description') }}</textarea>
                             </div>
                             @error('description')
                                 <div class="alert alert-danger">{{ $message }}</div>
