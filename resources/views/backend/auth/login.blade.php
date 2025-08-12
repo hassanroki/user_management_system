@@ -6,8 +6,7 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--favicon-->
-    <link rel="icon" href="{{ asset('assets/images/favicon-32x32.png') }}" type="image/png" />
+    
     <!--plugins-->
     <link href="{{ asset('assets/plugins/vectormap/jquery-jvectormap-2.0.2.css') }}" rel="stylesheet" />
     <link href="{{ asset('assets/plugins/simplebar/css/simplebar.css') }}" rel="stylesheet" />
@@ -42,7 +41,7 @@
 
                         <div class="card shadow-none bg-transparent rounded-0 mb-0">
                             <div class="card-body">
-                                <img src="{{ asset('assets/images/login-images/login-cover.svg') }}"
+                                <img src="{{ asset('assets/images/login-cover.svg') }}"
                                     class="img-fluid auth-img-cover-login" width="650" alt="" />
                             </div>
                         </div>
@@ -53,10 +52,6 @@
                         <div class="card rounded-0 m-3 shadow-none bg-transparent mb-0">
                             <div class="card-body p-sm-5">
                                 <div class="">
-                                    <div class="mb-3 text-center">
-                                        <img src="{{ asset('assets/images/logo-icon.png') }}" width="60"
-                                            alt="">
-                                    </div>
                                     <div class="text-center mb-4">
                                         <h5 class="">Rocker Admin</h5>
                                         <p class="mb-0">Please log in to your account</p>
@@ -87,9 +82,10 @@
                                                         for="flexSwitchCheckChecked">Remember Me</label>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6 text-end"> <a
-                                                    href="authentication-forgot-password.html">Forgot Password ?</a>
+                                            <div class="col-md-6 text-end">
+                                                <a href="{{ route('password.request') }}">Forgot Password ?</a>
                                             </div>
+
                                             <div class="col-12">
                                                 <div class="d-grid">
                                                     <button type="submit" class="btn btn-primary">Sign in</button>

@@ -29,7 +29,11 @@
 
             <!-- Page Content -->
             <main>
-                {{ $slot }}
+                {{ $slot ?? '' }}
+
+    {{-- অথবা @yield('content') যদি $slot না থাকে --}}
+    @yield('content')
+
             </main>
         </div>
     </body>

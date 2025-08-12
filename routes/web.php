@@ -5,6 +5,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use jeremykenedy\LaravelLogger\App\Http\Controllers\LaravelLoggerController;
+use App\Http\Controllers\ActivityLogController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,6 +24,9 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth', 'verified')->group(function () {
     Route::get('user-logout', [UserController::class, 'logout'])->name('user-logout');
+    Route::get('/profile', [UserController::class, 'profileEdit'])->name('profile.edit');
+    Route::put('/profile/{id}', [UserController::class, 'profileUpdate'])->name('profile.update');
+    Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index');
 
     // All Roles Route
     Route::get('/roles', [RoleController::class, 'index'])->middleware('permission:role-menu|role-list')->name('roles.index');

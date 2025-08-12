@@ -117,4 +117,36 @@ class UserController extends Controller
         $request->session()->regenerateToken();
         return redirect('/');
     }
+
+    // Profile Edit
+    public function profileEdit()
+    {
+        $user = Auth::user();
+        return view('backend.pages.profile.edit', compact('user'));
+    }
+
+    // Profile Update
+    public function profileUpdate(Request $request, $id)
+    {
+        $request->validate([
+            'name'     => 'required',
+            'email'    => 'required|unique:users,email,' . $id,
+            'password' => 'nullable|same:confirm_password',
+        ]);
+        $user = Auth::user();
+        $user->update([
+            'name'  => $request->name,
+            'email' => $request->email,
+        ]);
+
+        if ($request->has('password')) {
+            $user->update([
+                'password' => Hash::make($request->password),
+            ]);
+        }
+
+        flash()->success('Profile Updated Successfull!');
+        return redirect()->back();
+    }
+
 }
