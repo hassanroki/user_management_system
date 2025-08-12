@@ -6,75 +6,101 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
-## How to used this project
-##  1. Clone / Download
-## 2. Env File Create Command: copy .env.example .env
-## 2. i. Database Connection & SMTP Setup
-## 3. PHP / Laravel Some Command: composer install
-## cp .env.example .env
-## php artisan key:generate
-## php artisan migrate --seed
-## npm install
-## npm run dev
-## php artisan serve --host=127.0.0.1 --port=8000
 
+User Management System (Laravel)
 
+How to Use This Project
+=======================
 
+Requirements
+------------
+- PHP >= 8.x
+- Composer
+- MySQL or any other supported database
+- Node.js & npm (optional, for frontend assets)
+- Git
 
+Step 1: Clone the Repository
+----------------------------
+git clone https://github.com/hassanroki/user_management_system.git
+cd user_management_system
 
+Step 2: Install Dependencies
+----------------------------
+composer install
+npm install
 
-## About Laravel
+Step 3: Setup Environment File
+------------------------------
+cp .env.example .env
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Open the `.env` file and update the following values:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+APP_NAME=UserManagementSystem
+APP_URL=http://localhost
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database_name
+DB_USERNAME=your_database_user
+DB_PASSWORD=your_database_password
 
-## Learning Laravel
+# SMTP / Mail settings
+MAIL_MAILER=smtp
+MAIL_HOST=your_mail_host
+MAIL_PORT=465
+MAIL_USERNAME=your_mail_username
+MAIL_PASSWORD=your_mail_password
+MAIL_ENCRYPTION=ssl
+MAIL_FROM_ADDRESS=your_email@example.com
+MAIL_FROM_NAME="User Management System"
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Step 4: Generate Application Key
+--------------------------------
+php artisan key:generate
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Step 5: Setup Database
+----------------------
+Create a database matching your `.env` DB_DATABASE.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Run migrations and seeders:
+php artisan migrate
+php artisan db:seed
 
-## Laravel Sponsors
+Step 6: Compile Frontend Assets (Optional)
+------------------------------------------
+npm run dev
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Step 7: Run the Development Server
+----------------------------------
+php artisan serve
 
-### Premium Partners
+Open your browser and visit http://127.0.0.1:8000
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+About Laravel
+-------------
+Laravel is a web application framework with expressive, elegant syntax. It simplifies common web development tasks such as routing, dependency injection, database ORM, migrations, and more.
 
-## Contributing
+For full documentation, visit: https://laravel.com/docs
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Learning Resources
+------------------
+- Laravel Bootcamp: https://bootcamp.laravel.com
+- Laracasts Video Tutorials: https://laracasts.com
 
-## Code of Conduct
+Contributing
+------------
+Thank you for considering contributing! See https://laravel.com/docs/contributions for more information.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Code of Conduct
+---------------
+Please follow the Laravel Code of Conduct: https://laravel.com/docs/contributions#code-of-conduct
 
-## Security Vulnerabilities
+Security Vulnerabilities
+------------------------
+Report security issues via email to Taylor Otwell: taylor@laravel.com
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# role_management
-# user_management_system
-# user_management_system
+License
+-------
+This project is open-source licensed under the MIT license: https://opensource.org/licenses/MIT

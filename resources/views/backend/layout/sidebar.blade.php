@@ -85,15 +85,17 @@
                 </ul>
             </li>
         @endcan
-
-<li>
+        @can('activity-log')
+            <li>
             <a href="{{ route('activity-log.index') }}" class="">
-                <div class="parent-icon"><i class='bx bx-home-alt'></i>
+                <div class="parent-icon"><i class="fas fa-history"></i>
+</i>
                 </div>
                 <div class="menu-title">Activity Log</div>
             </a>
-
         </li>
+        @endcan
+
 
     </ul>
     <!--end navigation-->

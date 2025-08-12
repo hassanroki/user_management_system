@@ -28,6 +28,7 @@ class PermissionTableSeeder extends Seeder
             'product-create',
             'product-edit',
             'product-delete',
+            'activity-log',
         ];
 
         foreach ($permissions as $permission) {

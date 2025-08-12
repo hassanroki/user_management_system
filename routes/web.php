@@ -26,7 +26,6 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::get('user-logout', [UserController::class, 'logout'])->name('user-logout');
     Route::get('/profile', [UserController::class, 'profileEdit'])->name('profile.edit');
     Route::put('/profile/{id}', [UserController::class, 'profileUpdate'])->name('profile.update');
-    Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index');
 
     // All Roles Route
     Route::get('/roles', [RoleController::class, 'index'])->middleware('permission:role-menu|role-list')->name('roles.index');
@@ -51,6 +50,9 @@ Route::middleware('auth', 'verified')->group(function () {
     Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->middleware('permission:product-edit')->name('products.edit');
     Route::put('/products/{id}/update', [ProductController::class, 'update'])->middleware('permission:product-edit')->name('products.update');
     Route::delete('/products/{id}/delete', [ProductController::class, 'destroy'])->middleware('permission:product-delete')->name('products.destroy');
+
+    // Activity Log
+    Route::get('/activity-log', [ActivityLogController::class, 'index'])->middleware('permission:activity-log')->name('activity-log.index');
 });
 
 require __DIR__ . '/auth.php';
